@@ -312,7 +312,7 @@ body {
 }
 
 /* ── EMBED AREA ──────────────────────────────────────────────────────── */
-.spot-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.spot-body { padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
 
 .embed-grid {
   display: grid;
@@ -480,7 +480,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 8px 14px;
+  padding: 10px 16px;
   cursor: pointer;
   color: var(--fg-3);
   background: transparent;
@@ -506,18 +506,18 @@ body {
   font-family: 'Barlow Condensed', sans-serif;
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--fg-4);
-  padding: 6px 10px;
+  padding: 10px 12px;
   text-align: left;
-  border-bottom: 1px solid var(--sep);
+  border-bottom: 2px solid var(--sep-strong);
   white-space: nowrap;
   background: var(--bg-raised);
 }
 .ftable th.th-rating { width: 4px; padding: 0; }
 .ftable td {
-  padding: 9px 10px;
+  padding: 13px 12px;
   border-bottom: 1px solid var(--sep);
   vertical-align: middle;
   white-space: nowrap;
@@ -607,7 +607,7 @@ footer a:hover { color: #fff; }
 @media (max-width: 680px) {
   .cond-cell.hide-sm { display: none; }
   .ftable .col-swell { display: none; }
-  .ftable th, .ftable td { padding: 7px 7px; }
+  .ftable th, .ftable td { padding: 10px 8px; }
   .spot-conditions { display: none; }
   .spot-title-block { padding: 10px; }
   .windy-body iframe { height: 280px; }
@@ -1185,8 +1185,8 @@ function renderConditions(sec, data) {
       </div>
       <div class="cond-cell hide-sm">
         <div class="cond-label">Viento</div>
-        <div class="cond-val" style="color:${wndCol}">${kmhToKts(cur.windSpd)}</div>
-        <div class="cond-unit">kts</div>
+        <div class="cond-val" style="color:${wndCol}">${Math.round(cur.windSpd)}</div>
+        <div class="cond-unit">km/h</div>
       </div>`;
   }
 }
@@ -1201,7 +1201,7 @@ function renderForecast(id, data) {
   if (!el) return;
   /* Surfline-style slots: 6am, noon, 6pm */
   const HOURS = [6, 12, 18];
-  const HOUR_LABELS = { 6:'6 am', 12:'Noon', 18:'6 pm' };
+  const HOUR_LABELS = { 6:'6h', 12:'12h', 18:'18h' };
   const days = {};
   data.forEach(r => {
     const h = new Date(r.time).getHours();
@@ -1225,13 +1225,13 @@ function renderForecast(id, data) {
       const pct  = Math.round((pw/maxP)*100);
       const pc   = powerBarColor(pw);
       const wCol = r.waveH<0.5?'var(--poor)':r.waveH<0.8?'var(--yellow)':r.waveH<1.5?'var(--orange)':'var(--green)';
-      const kts  = kmhToKts(r.windSpd);
+      const spd  = Math.round(r.windSpd);
       const lo   = (r.waveH*0.7).toFixed(1);
       const hi   = r.waveH.toFixed(1);
       const lbl  = HOUR_LABELS[r.h] || (r.h+'h');
       return `<tr>
         <td class="td-rbar"><span class="rbar" style="background:${col}"></span></td>
-        <td style="font-size:12px;color:var(--fg-3);font-weight:600;padding-left:8px;min-width:46px">${lbl}</td>
+        <td style="font-size:13px;color:var(--fg-2);font-weight:700;padding-left:8px;min-width:48px;letter-spacing:0.01em">${lbl}</td>
         <td><span class="surf-range" style="color:${wCol}">${lo}–${hi}m</span></td>
         <td>
           <span class="swell-h">${r.waveH.toFixed(1)}m</span><span class="swell-t">${r.wavePeriod.toFixed(0)}s</span><span class="swell-dir">${waveArrow(r.waveDir)}</span>
@@ -1242,8 +1242,8 @@ function renderForecast(id, data) {
         <td>
           <div class="wind-chip">
             <span class="wind-chip-arr">${windArrow(r.windDir)}</span>
-            <span class="wind-chip-spd">${kts}</span>
-            <span class="wind-chip-unit">kts</span>
+            <span class="wind-chip-spd">${spd}</span>
+            <span class="wind-chip-unit">km/h</span>
           </div>
         </td>
         <td class="col-power">
@@ -1260,10 +1260,10 @@ function renderForecast(id, data) {
           <th class="th-rating"></th>
           <th>Hora</th>
           <th>Surf (m)</th>
-          <th>Primary Swell</th>
-          <th class="col-swell">Secondary Swell</th>
+          <th>Oleaje principal</th>
+          <th class="col-swell">Oleaje secundario</th>
           <th>Viento</th>
-          <th class="col-power">Wave Energy</th>
+          <th class="col-power">Energía</th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table></div>`;
